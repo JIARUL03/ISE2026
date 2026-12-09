@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}<p class="eyebrow">{{ current_user.role }}</p><h1>{{ current_user.name }}'s dashboard</h1>
+<h2>Notifications</h2>{% for note in notes %}<article>{{ note.message }}
+{% if not note.is_read %}<form method="post" action="{{ url_for('web.read', note_id=note.id) }}">{{ csrf() }}<button>Mark read</button></form>{% else %}<small>Read</small>{% endif %}
+</article>{% else %}<p>No notifications yet.</p>{% endfor %}
+<h2>Reservations</h2><div class="grid">{% for b in bookings %}<article><small>{{ b.status }}</small>
+<h3>{{ b.item.name }}</h3><p>{{ b.borrower.name }} · {{ b.start_time.strftime('%d %b %Y %H:%M') }} to {{ b.end_time.strftime('%d %b %Y %H:%M') }}</p>
+{% if current_user.role != 'Admin' and b.borrower_id == current_user.id and b.status in ('Pending','Approved') %}
+<form method="post" action="{{ url_for('web.cancel', booking_id=b.id) }}">{{ csrf() }}<button>Cancel reservation</button></form>{% endif %}
+{% if staff and b.status == 'Pending' and b.borrower_id != current_user.id and (current_user.role == 'Admin' or (not b.staff_request and b.borrower.role != 'Lab Staff')) %}
+<form method="post" action="{{ url_for('web.review', booking_id=b.id) }}">{{ csrf() }}
+<button name="decision" value="Approved">Approve</button><button name="decision" value="Rejected">Reject</button></form>{% endif %}
+{% if staff and b.status in ('Approved','Out') %}<form method="post" action="{{ url_for('web.circulate', booking_id=b.id) }}">{{ csrf() }}
+<button name="action" value="{{ 'checkout' if b.status == 'Approved' else 'return' }}">{{ 'Check out' if b.status == 'Approved' else 'Record return' }}</button></form>{% endif %}
+</article>{% else %}<p>No reservations yet. <a href="{{ url_for('web.catalog') }}">Browse equipment</a></p>{% endfor %}</div>{% endblock %}

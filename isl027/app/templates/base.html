@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}LabReserve{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body><header><nav><a class="brand" href="{{ url_for('web.home') }}">LabReserve</a>
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+{% set staff = current_user.is_authenticated and current_user.role in ('Lab Staff','Admin') %}
+{% if current_user.is_authenticated %}
+<a href="{{ url_for('web.home') }}">Dashboard</a><a href="{{ url_for('web.catalog') }}">Equipment</a>
+{% if staff %}<a href="{{ url_for('web.issues') }}">Maintenance</a>{% endif %}
+{% if current_user.role == 'Admin' %}<a href="{{ url_for('web.accounts') }}">Users</a>{% endif %}
+<form method="post" action="{{ url_for('web.signout') }}">{{ csrf() }}<button>Log out</button></form>{% endif %}
+<button type="button" id="theme">Dark theme</button></nav></header>
+<main>{% for msg in get_flashed_messages() %}<p role="status">{{ msg }}</p>{% endfor %}
+{% block content %}{% endblock %}</main>
+<script>
+const themeButton = document.getElementById('theme');
+function setTheme(mode) {
+  document.documentElement.dataset.theme = mode;
+  themeButton.textContent = mode === 'dark' ? 'Light theme' : 'Dark theme';
+}
+setTheme(localStorage.getItem('theme') || 'light');
+themeButton.onclick = () => {
+  setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  localStorage.setItem('theme', document.documentElement.dataset.theme);
+};
+</script></body></html>

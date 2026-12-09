@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block content %}<h1>Maintenance reports</h1>
+<div class="grid">{% for issue in issues %}<article><small>{{ issue.status }} · {{ issue.created_at }}</small>
+<h2>{{ issue.item.name }}</h2><p>{{ issue.description }}</p>{% if issue.status == 'Open' %}
+<form method="post" action="{{ url_for('web.resolve', issue_id=issue.id) }}">{{ csrf() }}<button>Mark resolved</button></form>
+{% endif %}</article>{% else %}<p>No equipment issues reported.</p>{% endfor %}</div>{% endblock %}
