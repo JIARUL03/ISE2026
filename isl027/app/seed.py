@@ -23,6 +23,7 @@ def init_db():
         user = User(name="Administrator", email=email, university_id="ADMIN", role="Admin")
         user.set_password(password)
         db.session.add(user)
+    # An empty laboratory table triggers creation of the sample rooms and their equipment.
     if not Laboratory.query.first():
         for room, (name, names) in enumerate(SAMPLES.items(), start=101):
             lab = Laboratory(name=name, location=f"Room {room}")

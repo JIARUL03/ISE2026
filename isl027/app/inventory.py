@@ -1,6 +1,7 @@
 from . import db
 
 
+# A laboratory supplies the pickup location shared by its equipment.
 class Laboratory(db.Model):
     __tablename__ = "laboratories"
     id = db.Column(db.Integer, primary_key=True)
@@ -15,10 +16,12 @@ class Equipment(db.Model):
     category = db.Column(db.String(60), nullable=False)
     description = db.Column(db.String(240), nullable=False)
     status = db.Column(db.String(20), default="Available")
+    # Every item belongs to one laboratory. The relationship gives templates access to its name and location.
     lab_id = db.Column(db.ForeignKey("laboratories.id"), nullable=False)
     lab = db.relationship(Laboratory)
 
 
+# Each report tracks one issue with an item and identifies the user to notify on resolution.
 class Maintenance(db.Model):
     __tablename__ = "maintenance"
     id = db.Column(db.Integer, primary_key=True)

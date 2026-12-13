@@ -10,6 +10,7 @@ from .users import Notification
 def review(booking_id):
     allow("Lab Staff", "Admin")
     item, booking = lock_booking(booking_id)
+    # Staff review restrictions apply if the borrower was staff at submission or is staff now.
     staff = booking.staff_request or booking.borrower.role == "Lab Staff"
     if booking.borrower_id == current_user.id or (staff and current_user.role != "Admin"):
         abort(403)
@@ -19,9 +20,12 @@ def review(booking_id):
     if decision == "Approved":
         if booking.start_time <= datetime.now():
             abort(409, description="The reservation has already started.")
+        # Recheck availability at approval, excluding the pending request itself.
         check_slot(item, booking.start_time, booking.end_time, booking.id)
     # Save the decision and its notification together.
     booking.status = decision
+    if decision == "Rejected":
+        booking.completed_at = datetime.now()
     booking.reviewer_id = current_user.id
     db.session.add(Notification(recipient_id=booking.borrower_id, message=f"{item.name}: {decision}."))
     db.session.commit()
