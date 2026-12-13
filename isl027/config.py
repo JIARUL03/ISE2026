@@ -12,4 +12,5 @@ class Config:
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     # After waiting for an equipment lock, read the latest committed bookings.
     SQLALCHEMY_ENGINE_OPTIONS = {"isolation_level": "READ COMMITTED"}
+    # Lax limits when browsers send the session cookie with requests originating from another site.
     SESSION_COOKIE_SAMESITE = "Lax"
