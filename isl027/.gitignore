@@ -5,3 +5,4 @@ __pycache__/
 .env.*
 !.env.example
 .pytest_cache/
+LabReserve_Final_Technical_Audit_*.zip
